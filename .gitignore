@@ -224,3 +224,9 @@ runs/
 tmp/
 *.log
 *.csv
+# Local config and pipeline overrides
+config.yaml
+predict_config.yaml
+displacement_tracker/h_merge_geojsons.py
+results/
+run_pipeline.sh
