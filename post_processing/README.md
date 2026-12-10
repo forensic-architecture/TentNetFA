@@ -22,6 +22,27 @@ Streamlined post-processing pipeline that takes TentNetFA `.gpkg` prediction out
 
 ## Usage
 
+### Full End-to-End Pipeline (GeoTIFFs → Final GeoJSON)
+
+Drop your `.tif` files into `data/tiffs/` and run one command from the repo root:
+
+```bash
+# Run scan -> predict -> deduplicate/merge -> 5-stage FA post-processing
+./run_pipeline.sh
+# (equivalent to: .venv/bin/python run_fa_pipeline.py)
+
+# Clear old manifests & predictions before starting a fresh run
+./run_pipeline.sh --clean
+
+# Force all GeoTIFFs to merge under a single date
+./run_pipeline.sh --date 2026-09-09
+
+# Resume from an intermediate stage (e.g., skip scan & predict)
+./run_pipeline.sh --skip-scan --skip-predict
+```
+
+### Post-Processing Only (on existing `.gpkg` files)
+
 Run on a single `.gpkg` file (date is auto-detected from `YYYYMMDD`):
 
 ```bash
