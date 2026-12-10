@@ -15,7 +15,7 @@ shared:
   # Municipal boundaries; tiles outside them are skipped by every scan stage.
   boundaries: gaza_boundaries/GazaStrip_MunicipalBoundaries.shp
   # Pre-war reference raster paired with every tile by every scan stage.
-  prewar_gaza: ${DATA_DIR}/data/prewar_gaza.tif
+  prewar_gaza: ${DATA_DIR}/prewar_gaza.tif
   processing:
     # Tile geometry must be identical at training and prediction time,
     # so it is defined once here.
@@ -24,17 +24,17 @@ shared:
 
 train:
   # Annotated GeoTIFFs (download stage writes here, scan stage reads).
-  geotiff_dir: ${DATA_DIR}/data/training_data/tif_files
+  geotiff_dir: ${DATA_DIR}/training_data/tif_files
   # Tent-annotation snapshot rasterised into label masks (b1_annotated_scanner).
-  geojson: ${DATA_DIR}/data/training_data/snapshot-tents-2025-12-03_121923.geojson
+  geojson: ${DATA_DIR}/training_data/snapshot-tents-2025-12-03_121923.geojson
   # Per-image tile manifests (written by the scan stage, read by rebalancing).
-  manifest_folder: ${DATA_DIR}/data/training_data/manifests
-  # Balanced dataset consumed by d_train_cnn (written at rebalancing.out).
-  manifest: ${DATA_DIR}/data/training_data/balanced.parquet
+  manifest_folder: ${DATA_DIR}/training_data/manifests
+  # Balanced dataset consumed by d_train_cnn (written at rebalancing.out)
+  manifest: ${DATA_DIR}/training_data/balanced.parquet
   # Model checkpoints and split info (d_train_cnn).
   artifact_dir: runs
   # loading:
-  #   files:  # optional filename filters / Drive search strings; empty = all
+  #   files:  # optional filename filters; empty = all
   processing:
     max_workers: 8
     max_tasks_per_child: 16
@@ -51,7 +51,7 @@ train:
       - kerem_shalom_crossing_abasan_al_kabira_20260130_055039_ssc1_u0003_visual.tif
       - rafah_abasan_al_kabira_20260117_061143_ssc1_u0001_visual_clip.tif
   rebalancing:
-    out: "${DATA_DIR}/data/training_data/balanced.parquet"
+    out: "${DATA_DIR}/training_data/balanced.parquet"
     rng_seed: 42
     null_keep_fraction: 0.25
   training:
@@ -87,27 +87,26 @@ train:
 
 predict:
   # New imagery to run inference on (download stage writes here, scan stage reads).
-  geotiff_dir: ${DATA_DIR}/results/TentNetFA/model_beta2.0/2026-02/tiffs
+  geotiff_dir: ${DATA_DIR}/tiffs
   # Per-image tile manifests (written by the scan stage, read by prediction).
-  manifest_folder: ${DATA_DIR}/results/TentNetFA/model_beta2.0/2026-02/manifests
+  manifest_folder: ${DATA_DIR}/manifests
   loading:
     files:
-      # - "khan_yunis_al_mawasi_deir_el_balah_20260220_122923_ssc10_u0003_visual_clip.tif"
-      # - "gaza_city_jabalia_beit_hanoun_20260220_123000_ssc10_u0001_visual_clip.tif"
-      # - "gaza_city_jabalia_beit_lahiya_20260220_122923_ssc10_u0001_visual_clip.tif"
-      # - "deir_el_balah_nuseirat_gaza_city_20260220_122923_ssc10_u0002_visual_clip.tif"
-      # - "kerem_shalom_crossing_al_nasr_20260220_055911_ssc1_u0001_visual_clip.tif"
-      # - "khan_yunis_al_maghazi_bureij_20260220_123000_ssc10_u0002_visual_clip.tif"
-      # - "rafah_rafah_crossing_khan_yunis_20260220_123000_ssc10_u0003_visual_clip.tif"
-      # - "tel_al_sultan_20260220_122923_ssc10_u0004_visual_clip.tif"
+      # - "khan_yunis_deir_el_balah_nuseirat_20260831_124943_ssc10_u0002_visual_clip.tif"
+      # - "gaza_city_jabalia_beit_hanoun_20260909_124935_ssc9_u0001_visual_clip.tif"
+      # - "gaza_city_jabalia_beit_lahiya_20260831_124943_ssc10_u0001_visual_clip.tif"
+      # - "rafah_al_mawasi_khan_yunis_20260831_124943_ssc10_u0003_visual_clip.tif"
+      # - "rafah_crossing_20260909_124935_ssc9_u0004_visual_clip.tif"
+      # - "rafah_khan_yunis_20260909_124935_ssc9_u0003_visual_clip.tif"
+      # - "al_maghazi_bureij_gaza_city_20260909_124935_ssc9_u0002_visual_clip.tif"
   processing:
     quality_thresholds:
       min_valid_fraction: 0.1
   prediction:
     save_bounds: true
     # input_folder: null  # defaults to manifest_folder above
-    output_folder: ${DATA_DIR}/results/TentNetFA/model_beta2.0/2026-02/preds
-    model: /home/karim/TentNetFA/runs/v2.0/best_model.pth
+    output_folder: ${DATA_DIR}/predictions
+    model: ${DATA_DIR}/model/best_model.pth
     batch_size: 8
     num_workers: 4  # Optional sampling configuration
     sample:
@@ -126,11 +125,11 @@ predict:
     per_tile_standardisation: true
   merge:
     # input_folder: null  # defaults to prediction.output_folder
-    output: ${DATA_DIR}/results/TentNetFA/model_beta2.0/2026-02/merged/merged.gpkg
+    output: ${DATA_DIR}/merged/merged.gpkg
     min_distance_m: 3.0
     agreement: 1
-    min_adj_peak: 0.0
-    adjustment_factor: 1.0
+    min_adj_peak: 0.003
+    adjustment_factor: 10.0
     thresholds_config: null     # optional YAML with per-file adj_peak thresholds
     exclusion_zones_gpkg: null  # drop points inside these geometries
     inclusion_zone: null        # drop points outside this geometry
